@@ -1,4 +1,4 @@
-// Ismail Bohra Portfolio — interactivity: nav, scrollspy, reveal, typed text, back-to-top
+// Ismail Bohra Portfolio — interactivity: theme, nav, scrollspy, reveal, hire form
 // Content (skills/experience/education) is rendered from js/data.js so it can be edited in one place.
 (() => {
   const escapeHtml = (str) =>
@@ -10,11 +10,11 @@
     parent.innerHTML = skillCategories
       .map(
         (category) => `
-          <div class="skill-card reveal">
+          <div class="row reveal">
             <h3>${category.title}</h3>
-            <div class="tag-row">
-              ${category.skills.map((skill) => `<span class="chip">${skill}</span>`).join('')}
-            </div>
+            <ul class="tags">
+              ${category.skills.map((skill) => `<li>${skill}</li>`).join('')}
+            </ul>
           </div>`
       )
       .join('');
@@ -26,13 +26,12 @@
     parent.innerHTML = experienceList
       .map(
         (job) => `
-          <li class="timeline-item reveal">
-            <div class="timeline-dot"></div>
-            <div class="timeline-card">
-              <span class="timeline-date">${job.duration}</span>
-              <h3>${escapeHtml(job.role)} <span>— ${escapeHtml(job.company)}</span></h3>
-              <p class="timeline-loc">${escapeHtml(job.location)}</p>
-              <ul>
+          <li class="row reveal">
+            <p class="row-meta"><span>${job.duration}</span><span>${escapeHtml(job.location)}</span></p>
+            <div>
+              <h3>${escapeHtml(job.role)}</h3>
+              <p class="job-company">${escapeHtml(job.company)}</p>
+              <ul class="bullets">
                 ${job.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join('')}
               </ul>
             </div>
@@ -47,9 +46,12 @@
     parent.innerHTML = qualifications
       .map(
         (quali) => `
-          <div class="edu-card reveal">
-            <h3>${escapeHtml(quali.degree)}</h3>
-            <p class="edu-sub">${escapeHtml(quali.institution.name)} &bull; ${escapeHtml(quali.duration)}</p>
+          <div class="row reveal">
+            <p class="row-meta">${escapeHtml(quali.duration)}</p>
+            <div>
+              <h3>${escapeHtml(quali.degree)}</h3>
+              <p class="body-text">${escapeHtml(quali.institution.name)}</p>
+            </div>
           </div>`
       )
       .join('');
@@ -63,14 +65,47 @@
   const navToggle = document.getElementById('navToggle');
   const navPanel = document.getElementById('navPanel');
   const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('main section[id]');
-  const backToTop = document.getElementById('backToTop');
+  // Includes the id-less hero, so no link stays highlighted at the top of the page
+  const sections = document.querySelectorAll('main section');
 
-  // Sticky header shadow/blur on scroll
-  const onScroll = () => {
-    header.classList.toggle('scrolled', window.scrollY > 10);
-    backToTop.style.opacity = window.scrollY > 400 ? '1' : '.5';
+  // Theme toggle. The initial theme is set by the inline script in index.html.
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
   };
+  applyTheme(root.dataset.theme);
+
+  themeToggle.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit only.
+    }
+  });
+
+  // Hire form: reCAPTCHA gates the submit button. api.js loads after this script,
+  // so these settings are in place before the widget renders.
+  const submitButton = document.getElementById('submitRequest');
+  const captcha = document.querySelector('.g-recaptcha');
+  captcha.dataset.theme = root.dataset.theme;
+  // The normal widget is 304px wide; phones have 20px padding on each side
+  if (window.matchMedia('(max-width: 343px)').matches) captcha.dataset.size = 'compact';
+  window.onCaptchaSuccess = () => {
+    submitButton.disabled = false;
+  };
+  window.onCaptchaExpired = () => {
+    submitButton.disabled = true;
+  };
+
+  // Header rule once the page is scrolled
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
   document.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -114,39 +149,7 @@
         }
       });
     },
-    { threshold: 0.15 }
+    { threshold: 0 }
   );
   document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
-
-  // Typed-text hero role cycling
-  const typedEl = document.getElementById('typed');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (typedEl && !prefersReducedMotion) {
-    const roles = ['AI Engineer', 'GenAI Solutions Builder', 'Python Developer', 'Full Stack Developer'];
-    let roleIndex = 0;
-    let charIndex = roles[0].length;
-    let deleting = true; // start by deleting the "AI Engineer" already shown in the markup
-
-    const tick = () => {
-      const current = roles[roleIndex];
-      charIndex += deleting ? -1 : 1;
-      typedEl.textContent = current.slice(0, charIndex);
-
-      let delay = deleting ? 45 : 75;
-
-      if (!deleting && charIndex === current.length) {
-        delay = 1600;
-        deleting = true;
-      } else if (deleting && charIndex === 0) {
-        deleting = false;
-        roleIndex = (roleIndex + 1) % roles.length;
-        delay = 300;
-      }
-
-      setTimeout(tick, delay);
-    };
-
-    setTimeout(tick, 1600);
-  }
 })();
