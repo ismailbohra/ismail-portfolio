@@ -359,11 +359,11 @@
 
             <div class="hire reveal" id="hire">
               <h3>Let's Connect</h3>
-              <form
-                class="hire-form"
-                method="post"
-                action="https://script.google.com/macros/s/AKfycbwXg2JN00AydYU9gK7lTGy3i0EZGNSNQYBIT-xCE3_kaN7OzEPbLeWR4krkac866wNz/exec"
-              >
+              <p class="hire-intro">
+                Share a few details and open a ready-to-send draft in your email app.
+                You'll have a chance to review it before sending.
+              </p>
+              <form class="hire-form" id="hireForm">
                 <label>
                   Full name
                   <input type="text" name="first_name" autocomplete="name" required />
@@ -401,21 +401,17 @@
                   <textarea name="message" rows="4" placeholder="Please specify the details"></textarea>
                 </label>
 
-                <div class="full">
-                  <div
-                    class="g-recaptcha"
-                    data-sitekey="6Ldmxt0pAAAAALtymaKFZWE_3v4eoRbH_b2X7C90"
-                    data-callback="onCaptchaSuccess"
-                    data-expired-callback="onCaptchaExpired"
-                  ></div>
-                </div>
-
-                <div class="full">
-                  <button type="submit" class="btn btn-solid" id="submitRequest" disabled>
-                    Send message
+                <div class="full hire-action">
+                  <button type="submit" class="btn btn-solid">
+                    Open email draft
                   </button>
+                  <p>Requires a configured email app. No message is sent automatically.</p>
                 </div>
               </form>
+              <noscript>
+                <style>#hireForm { display: none; }</style>
+                <p class="hire-intro">JavaScript is required to create a draft. You can also <a href="mailto:ismailbohra99@gmail.com">email me directly</a>.</p>
+              </noscript>
             </div>
           </div>
         </div>
@@ -431,6 +427,5 @@
 
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   </body>
 </html>

@@ -90,19 +90,33 @@
     }
   });
 
-  // Hire form: reCAPTCHA gates the submit button. api.js loads after this script,
-  // so these settings are in place before the widget renders.
-  const submitButton = document.getElementById('submitRequest');
-  const captcha = document.querySelector('.g-recaptcha');
-  captcha.dataset.theme = root.dataset.theme;
-  // The normal widget is 304px wide; phones have 20px padding on each side
-  if (window.matchMedia('(max-width: 343px)').matches) captcha.dataset.size = 'compact';
-  window.onCaptchaSuccess = () => {
-    submitButton.disabled = false;
-  };
-  window.onCaptchaExpired = () => {
-    submitButton.disabled = true;
-  };
+  const hireForm = document.getElementById('hireForm');
+  hireForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(hireForm);
+    const subject = `Let's connect: ${data.get('position')}`;
+    const body = [
+      'Hi Ismail,',
+      '',
+      "I'd like to connect about an opportunity.",
+      '',
+      `Name: ${data.get('first_name')}`,
+      `Designation: ${data.get('designation')}`,
+      `Email: ${data.get('email')}`,
+      `Contact number: ${data.get('phone')}`,
+      `Company: ${data.get('company')}`,
+      `Job position: ${data.get('position')}`,
+      '',
+      'Details:',
+      data.get('message'),
+      '',
+      'Best regards,',
+      data.get('first_name'),
+    ].join('\n');
+    const link = document.createElement('a');
+    link.href = `mailto:ismailbohra99@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    link.click();
+  });
 
   // Header rule once the page is scrolled
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);

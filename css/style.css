@@ -418,7 +418,13 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--rule);
   border-radius: 6px;
 }
-.hire h3 { font-size: 1.9rem; margin-bottom: 24px; }
+.hire h3 { font-size: 1.9rem; margin-bottom: 12px; }
+.hire-intro {
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.hire-intro a { color: var(--accent); text-decoration: underline; }
 
 .hire-form {
   display: grid;
@@ -452,6 +458,11 @@ img { max-width: 100%; display: block; }
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 1px 0 var(--accent);
+}
+.hire-action p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .8rem;
 }
 
 /* ---------- Footer ---------- */
@@ -647,7 +658,6 @@ img { max-width: 100%; display: block; }
     font-size: .92rem;
   }
 
-  /* No card here: the reCAPTCHA widget needs the full 304px */
   .hire {
     margin-top: 40px;
     padding: 24px 0 0;
@@ -656,7 +666,7 @@ img { max-width: 100%; display: block; }
     border-top: 1px solid var(--ink);
     border-radius: 0;
   }
-  .hire h3 { font-size: 1.6rem; margin-bottom: 18px; }
+  .hire h3 { font-size: 1.6rem; }
   .hire-form {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
